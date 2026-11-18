@@ -23,9 +23,9 @@ class Run
 
     // todo: Student or Guest (whatever)
 
-    #[ORM\ManyToOne(inversedBy: 'runs')]
+    #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Topic $topic = null;
+    private Topic $topic;
 
     /**
      * @var Collection<int, Challenge>
@@ -33,8 +33,9 @@ class Run
     #[ORM\OneToMany(targetEntity: Challenge::class, mappedBy: 'run')]
     private Collection $challenges;
 
-    public function __construct()
+    public function __construct(Topic $topic)
     {
+        $this->topic = $topic;
         $this->createdAt = new \DateTimeImmutable();
         $this->challenges = new ArrayCollection();
     }
@@ -49,16 +50,9 @@ class Run
         return $this->createdAt;
     }
 
-    public function getTopic(): ?Topic
+    public function getTopic(): Topic
     {
         return $this->topic;
-    }
-
-    public function setTopic(?Topic $topic): static
-    {
-        $this->topic = $topic;
-
-        return $this;
     }
 
     /**
