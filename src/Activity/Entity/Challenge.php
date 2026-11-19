@@ -6,6 +6,7 @@ namespace App\Activity\Entity;
 
 use App\Activity\ChallengeRepository;
 use App\Activity\Enum\ChallengeStatus;
+use App\Activity\Exception\ChallengeAlreadyResolvedException;
 use App\Curriculum\Entity\Question;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -111,7 +112,7 @@ class Challenge
     private function assertPending(): void
     {
         if (ChallengeStatus::Pending !== $this->status) {
-            throw new \LogicException('Challenge has already been resolved.');
+            throw new ChallengeAlreadyResolvedException();
         }
     }
 }
