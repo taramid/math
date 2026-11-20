@@ -30,9 +30,9 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
     abstract protected function questions(): iterable;
 
 
-    public static function getNativeTopicId(): Uuid
+    public static function getNativeTopicId(): string
     {
-        return Uuid::fromString(static::TOPIC_ID);
+        return static::TOPIC_ID;
     }
 
 
@@ -48,7 +48,7 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
             throw new \LogicException(static::class.' must define TOPIC_ID and TRANSLATION_KEY.');
         }
 
-        $id = static::getNativeTopicId();
+        $id = Uuid::fromString(static::getNativeTopicId());
 
         if ($this->em->find(Topic::class, $id)) {
             return;
@@ -79,6 +79,9 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
 
     public function prepareQuestions(int $limit = 10): array
     {
-        return $this->questionRepository->findRandomByTopicId(static::getNativeTopicId(), $limit);
+        return $this->questionRepository->findRandomByTopicId(
+            Uuid::fromString(static::getNativeTopicId()),
+            $limit
+        );
     }
 }
