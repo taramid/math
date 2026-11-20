@@ -6,6 +6,7 @@ namespace App\Activity\Entity;
 
 use App\Activity\RunRepository;
 use App\Curriculum\Entity\Topic;
+use App\Identity\Entity\Student;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -21,7 +22,9 @@ class Run
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
-    // todo: Student or Guest (whatever)
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private Student $student;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
@@ -33,8 +36,9 @@ class Run
     #[ORM\OneToMany(targetEntity: Challenge::class, mappedBy: 'run')]
     private Collection $challenges;
 
-    public function __construct(Topic $topic)
+    public function __construct(Student $student, Topic $topic)
     {
+        $this->student = $student;
         $this->topic = $topic;
         $this->createdAt = new \DateTimeImmutable();
         $this->challenges = new ArrayCollection();
@@ -48,6 +52,11 @@ class Run
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getStudent(): Student
+    {
+        return $this->student;
     }
 
     public function getTopic(): Topic
