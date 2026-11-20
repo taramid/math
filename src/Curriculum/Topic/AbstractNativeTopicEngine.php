@@ -8,6 +8,7 @@ use App\Common\Event\UpdateTaskEvent;
 use App\Curriculum\Entity\Option;
 use App\Curriculum\Entity\Question;
 use App\Curriculum\Entity\Topic;
+use App\Curriculum\QuestionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -20,6 +21,7 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
 
     public function __construct(
         protected readonly EntityManagerInterface $em,
+        protected readonly QuestionRepository $questionRepository,
         private readonly EventDispatcherInterface $eventDispatcher,
     ) {}
 
@@ -28,9 +30,9 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
     abstract protected function questions(): iterable;
 
 
-    public static function getNativeTopicId(): string
+    public static function getNativeTopicId(): Uuid
     {
-        return static::TOPIC_ID;
+        return Uuid::fromString(static::TOPIC_ID);
     }
 
 
@@ -46,7 +48,7 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
             throw new \LogicException(static::class.' must define TOPIC_ID and TRANSLATION_KEY.');
         }
 
-        $id = Uuid::fromString(static::getNativeTopicId());
+        $id = static::getNativeTopicId();
 
         if ($this->em->find(Topic::class, $id)) {
             return;
@@ -72,5 +74,11 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
                 new UpdateTaskEvent(static::class, 0 < $count ? "$count questions" : '')
             );
         });
+    }
+
+
+    public function prepareQuestions(int $limit = 10): array
+    {
+        return $this->questionRepository->findRandomByTopicId(static::getNativeTopicId(), $limit);
     }
 }
