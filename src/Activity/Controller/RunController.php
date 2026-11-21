@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Activity\Controller;
 
+use App\Activity\Entity\Run;
 use App\Activity\RunService;
 use App\Curriculum\Entity\Topic;
 use App\Identity\Entity\Student;
@@ -16,12 +17,54 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class RunController extends AbstractController
 {
+    public function __construct(
+        private readonly RunService $runService,
+    ) {}
+
+
     #[IsGranted(UserRole::Student->value)]
     #[Route('/topic/{topic}/start', name: 'app_run_start', methods: ['POST'])]
-    public function start(#[CurrentUser] Student $student, Topic $topic, RunService $runService): Response
+    public function start(Topic $topic, #[CurrentUser] Student $student): Response
     {
-        $run = $runService->create($student, $topic);
+        $run = $this->runService->create($student, $topic);
 
         return $this->redirectToRoute('app_run', ['run' => $run->getId()]);
+    }
+
+
+    #[IsGranted(UserRole::Student->value)]
+    #[Route('/run/{run}', name: 'app_run', methods: ['GET'])]
+    public function challenge(Run $run, #[CurrentUser] Student $student): Response
+    {
+        if ($run->getStudent() !== $student) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $challenge = $this->runService->getNextChallenge($run);
+
+        if (null === $challenge) {
+            return $this->redirectToRoute('app_run_finish', [
+                'run' => $run->getId(),
+            ]);
+        }
+
+        return $this->render('activity/run/challenge.html.twig', [
+            'run' => $run,
+            'challenge' => $challenge,
+        ]);
+    }
+
+
+    #[IsGranted(UserRole::Student->value)]
+    #[Route('/run/{run}/finish', name: 'app_run_finish', methods: ['GET'])]
+    public function finish(Run $run, #[CurrentUser] Student $student): Response
+    {
+        if ($run->getStudent() !== $student) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $this->render('activity/run/finish.html.twig', [
+            'run' => $run,
+        ]);
     }
 }

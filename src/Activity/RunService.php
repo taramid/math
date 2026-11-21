@@ -15,6 +15,7 @@ final readonly class RunService
 {
     public function __construct(
         private EntityManagerInterface $em,
+        private ChallengeRepository $challengeRepository,
         private TopicEngineResolver $engineResolver,
     ) {}
 
@@ -33,5 +34,20 @@ final readonly class RunService
         $this->em->flush();
 
         return $run;
+    }
+
+
+    public function getNextChallenge(Run $run): ?Challenge
+    {
+        $challenge = $this->challengeRepository->findNextPending($run);
+
+        if (null === $challenge) {
+            return null;
+        }
+
+        $challenge->reveal();
+        $this->em->flush();
+
+        return $challenge;
     }
 }
