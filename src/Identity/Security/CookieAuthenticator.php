@@ -99,7 +99,17 @@ class CookieAuthenticator extends AbstractAuthenticator implements Authenticatio
         $this->entityManager->persist($token);
         $this->entityManager->flush();
 
-        $response = new Response(status: Response::HTTP_FOUND, headers: ['Location' => $this->urlGenerator->generate('app_created')]);
+        $intendedPath = $request->getPathInfo();
+
+        $response = new Response(
+            status: Response::HTTP_FOUND,
+            headers: [
+                'Location' => $this->urlGenerator->generate('app_student_created', [
+                    'next' => $intendedPath,
+                ]),
+            ],
+        );
+
         $response->headers->setCookie(new Cookie(
             name: AuthCookieConfig::NAME,
             value: $raw,
