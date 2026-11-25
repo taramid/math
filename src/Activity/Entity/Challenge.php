@@ -9,6 +9,7 @@ use App\Activity\Enum\ChallengeStatus;
 use App\Activity\Exception\ChallengeAlreadyResolvedException;
 use App\Activity\Exception\ChallengeNotPendingException;
 use App\Activity\Exception\ChallengeNotRevealedException;
+use App\Common\Doctrine\Type\DateTimeImmutableMicroType;
 use App\Curriculum\Entity\Question;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -28,10 +29,10 @@ class Challenge
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $wrongAnswer = null;
 
-    #[ORM\Column(nullable: true)]
+    #[ORM\Column(type: DateTimeImmutableMicroType::NAME, nullable: true)]
     private ?\DateTimeImmutable $revealedAt = null;
 
-    #[ORM\Column(nullable: true)]
+    #[ORM\Column(type: DateTimeImmutableMicroType::NAME, nullable: true)]
     private ?\DateTimeImmutable $resolvedAt = null;
 
     /**
