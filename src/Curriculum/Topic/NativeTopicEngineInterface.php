@@ -10,7 +10,5 @@ use Symfony\Component\Uid\Uuid;
 #[AutoconfigureTag]
 interface NativeTopicEngineInterface extends TopicEngineInterface
 {
-    public static function getNativeTopicId(): string;
-
     public function seed(): void;
 }
