@@ -6,6 +6,7 @@ namespace App\Activity;
 
 use App\Activity\Entity\Challenge;
 use App\Activity\Entity\Run;
+use App\Curriculum\Dto\Answer;
 use App\Curriculum\Entity\Topic;
 use App\Curriculum\Topic\TopicEngineResolver;
 use App\Identity\Entity\Student;
@@ -37,17 +38,41 @@ final readonly class RunService
     }
 
 
-    public function getNextChallenge(Run $run): ?Challenge
+    public function getChallenge(Run $run): ?Challenge
     {
-        $challenge = $this->challengeRepository->findNextPending($run);
+        $revealed = $this->challengeRepository->findRevealed($run);
 
-        if (null === $challenge) {
-            return null;
+        if (null !== $revealed) {
+            return $revealed;
         }
 
-        $challenge->reveal();
-        $this->em->flush();
+        $pending = $this->challengeRepository->findNextPending($run);
 
-        return $challenge;
+        if (null !== $pending) {
+
+            $pending->reveal();
+            $this->em->flush();
+
+            return $pending;
+        }
+
+        return null;
+    }
+
+
+    public function submitAnswer(Challenge $challenge, Answer $answer): void
+    {
+        $topic = $challenge->getRun()->getTopic();
+        $topicEngine = $this->engineResolver->resolve($topic);
+
+        $checkResult = $topicEngine->checkAnswer($challenge->getQuestion(), $answer);
+
+        if (true === $checkResult->isCorrect) {
+            $challenge->markCorrect();
+        } else {
+            $challenge->markWrong($checkResult->wrongAnswer);
+        }
+
+        $this->em->flush();
     }
 }

@@ -7,8 +7,10 @@ namespace App\Activity\Entity;
 use App\Activity\ChallengeRepository;
 use App\Activity\Enum\ChallengeStatus;
 use App\Activity\Exception\ChallengeAlreadyResolvedException;
+use App\Activity\Exception\ChallengeNotPendingException;
 use App\Activity\Exception\ChallengeNotRevealedException;
 use App\Curriculum\Entity\Question;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ChallengeRepository::class)]
@@ -26,24 +28,34 @@ class Challenge
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $wrongAnswer = null;
 
-    #[ORM\ManyToOne(inversedBy: 'challenges')]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private Run $run;
-
-    #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
-    private Question $question;
-
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $revealedAt = null;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $submittedAt = null;
+    private ?\DateTimeImmutable $resolvedAt = null;
 
-    public function __construct(Run $run, Question $question)
-    {
-        $this->run = $run;
-        $this->question = $question;
+    /**
+     * @param list<int>|null $optionOrder
+     */
+    public function __construct(
+        #[ORM\ManyToOne(inversedBy: 'challenges')]
+        #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+        private readonly Run $run,
+
+        #[ORM\ManyToOne]
+        #[ORM\JoinColumn(nullable: false)]
+        private readonly Question $question,
+
+        #[ORM\Column(type: Types::JSON, nullable: true, options: ['jsonb' => true])]
+        private ?array $optionOrder = null,
+    ) {
+        if (null !== $this->optionOrder) {
+            if ([] === $this->optionOrder) {
+                throw new \InvalidArgumentException('Option order cannot be empty array; pass null for free-input questions.');
+            }
+
+            $this->optionOrder = array_values($this->optionOrder);
+        }
     }
 
     public function getId(): ?int
@@ -63,26 +75,26 @@ class Challenge
         $this->revealedAt = new \DateTimeImmutable();
     }
 
-    public function submitCorrect(): void
+    public function markCorrect(): void
     {
         $this->assertRevealed();
         $this->status = ChallengeStatus::Correct;
-        $this->submittedAt = new \DateTimeImmutable();
+        $this->resolvedAt = new \DateTimeImmutable();
     }
 
-    public function submitWrong(string $answer): void
+    public function markWrong(string $answer): void
     {
         $this->assertRevealed();
         $this->status = ChallengeStatus::Wrong;
         $this->wrongAnswer = $answer;
-        $this->submittedAt = new \DateTimeImmutable();
+        $this->resolvedAt = new \DateTimeImmutable();
     }
 
-    public function giveUp(): void
+    public function markGivenUp(): void
     {
         $this->assertRevealed();
         $this->status = ChallengeStatus::GivenUp;
-        $this->submittedAt = new \DateTimeImmutable();
+        $this->resolvedAt = new \DateTimeImmutable();
     }
 
     public function getWrongAnswer(): ?string
@@ -90,14 +102,22 @@ class Challenge
         return $this->wrongAnswer;
     }
 
+    /**
+     * @return list<int>|null
+     */
+    public function getOptionOrder(): ?array
+    {
+        return $this->optionOrder;
+    }
+
     public function getRevealedAt(): ?\DateTimeImmutable
     {
         return $this->revealedAt;
     }
 
-    public function getSubmittedAt(): ?\DateTimeImmutable
+    public function getResolvedAt(): ?\DateTimeImmutable
     {
-        return $this->submittedAt;
+        return $this->resolvedAt;
     }
 
     public function getRun(): Run
@@ -113,7 +133,7 @@ class Challenge
     private function assertPending(): void
     {
         if (ChallengeStatus::Pending !== $this->status) {
-            throw new ChallengeAlreadyResolvedException();
+            throw new ChallengeNotPendingException();
         }
     }
 
@@ -122,8 +142,6 @@ class Challenge
         if (ChallengeStatus::Pending === $this->status) {
             throw new ChallengeNotRevealedException();
         }
-
-        // todo: can we check submittedAt isn't null instead ?
 
         if (ChallengeStatus::Revealed !== $this->status) {
             throw new ChallengeAlreadyResolvedException();

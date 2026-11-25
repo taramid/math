@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Curriculum\Topic;
 
 use App\Common\Event\UpdateTaskEvent;
+use App\Curriculum\Dto\Answer;
+use App\Curriculum\Dto\CheckResult;
 use App\Curriculum\Entity\Option;
 use App\Curriculum\Entity\Question;
 use App\Curriculum\Entity\Topic;
@@ -83,5 +85,26 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
             Uuid::fromString(static::getNativeTopicId()),
             $limit
         );
+    }
+
+
+    public function checkAnswer(Question $question, Answer $answer): CheckResult
+    {
+        if (null === $answer->text) {
+            return CheckResult::wrong('');
+        }
+
+        // todo: leading zero (e.g. 008) does not work
+        $givenAnswer = filter_var($answer->text, FILTER_VALIDATE_INT);
+
+        if (false === $givenAnswer) {
+            return CheckResult::wrong($answer->text);
+        }
+
+        if ((int) $question->getSingleCorrectOption()->getText() === $givenAnswer) {
+            return CheckResult::correct();
+        }
+
+        return CheckResult::wrong((string) $givenAnswer);
     }
 }

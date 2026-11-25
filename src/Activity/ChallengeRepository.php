@@ -18,6 +18,18 @@ class ChallengeRepository extends ServiceEntityRepository
         parent::__construct($registry, Challenge::class);
     }
 
+    public function findRevealed(Run $run): ?Challenge
+    {
+        return $this->createQueryBuilder('c')
+            ->andWhere('c.run = :run')
+            ->andWhere('c.status = :status')
+            ->setParameter('run', $run)
+            ->setParameter('status', ChallengeStatus::Revealed)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
     public function findNextPending(Run $run): ?Challenge
     {
         return $this->createQueryBuilder('c')

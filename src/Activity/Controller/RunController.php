@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Activity\Controller;
 
+use App\Activity\Entity\Challenge;
 use App\Activity\Entity\Run;
 use App\Activity\RunService;
+use App\Curriculum\Dto\Answer;
 use App\Curriculum\Entity\Topic;
 use App\Identity\Entity\Student;
 use App\Identity\UserRole;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -40,7 +43,7 @@ final class RunController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $challenge = $this->runService->getNextChallenge($run);
+        $challenge = $this->runService->getChallenge($run);
 
         if (null === $challenge) {
             return $this->redirectToRoute('app_run_finish', [
@@ -51,6 +54,30 @@ final class RunController extends AbstractController
         return $this->render('activity/run/challenge.html.twig', [
             'run' => $run,
             'challenge' => $challenge,
+        ]);
+    }
+
+
+    #[IsGranted(UserRole::Student->value)]
+    #[Route('/challenge/{challenge}/submit', name: 'app_challenge_submit', methods: ['POST'])]
+    public function submit(Challenge $challenge, Request $request, #[CurrentUser] Student $student): Response
+    {
+        if ($challenge->getRun()->getStudent() !== $student) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $payload = $request->getPayload();
+        $rawText = trim($payload->getString('answer'));
+
+        $answer = new Answer(
+            text: '' !== $rawText ? $rawText : null,
+            optionIds: [],//$challenge->resolveOptionIds(array_map('intval', $payload->all('choices'))),
+        );
+
+        $this->runService->submitAnswer($challenge, $answer);
+
+        return $this->redirectToRoute('app_run', [
+            'run' => $challenge->getRun()->getId(),
         ]);
     }
 
