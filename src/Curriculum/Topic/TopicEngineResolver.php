@@ -11,7 +11,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 final readonly class TopicEngineResolver
 {
     public function __construct(
-        #[AutowireLocator(NativeTopicEngineInterface::class, defaultIndexMethod: 'getNativeTopicId')]
+        #[AutowireLocator(NativeTopicEngineInterface::class)]
         private ContainerInterface $nativeEngines,
         private ChoiceEngine $choiceEngine,
     ) {}
