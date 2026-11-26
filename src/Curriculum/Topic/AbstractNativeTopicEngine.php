@@ -7,6 +7,7 @@ namespace App\Curriculum\Topic;
 use App\Common\Event\UpdateTaskEvent;
 use App\Curriculum\Dto\Answer;
 use App\Curriculum\Dto\CheckResult;
+use App\Curriculum\Dto\QuestionSolution;
 use App\Curriculum\Entity\Option;
 use App\Curriculum\Entity\Question;
 use App\Curriculum\Entity\Topic;
@@ -106,5 +107,11 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
         }
 
         return CheckResult::wrong((string) $givenAnswer);
+    }
+
+
+    public function getSolution(Question $question): QuestionSolution
+    {
+        return QuestionSolution::fromNativeQuestion($question);
     }
 }
