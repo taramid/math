@@ -37,7 +37,7 @@ class ChallengeRepository extends ServiceEntityRepository
             ->andWhere('c.status = :status')
             ->setParameter('run', $run)
             ->setParameter('status', ChallengeStatus::Pending)
-            ->orderBy('c.id', 'ASC')
+            ->orderBy('c.id')
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
