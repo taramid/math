@@ -98,6 +98,11 @@ class Challenge
         $this->resolvedAt = new \DateTimeImmutable();
     }
 
+    public function isFailed(): bool
+    {
+        return ChallengeStatus::Wrong === $this->status || ChallengeStatus::GivenUp === $this->status;
+    }
+
     public function getWrongAnswer(): ?string
     {
         return $this->wrongAnswer;

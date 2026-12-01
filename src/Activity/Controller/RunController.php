@@ -76,8 +76,51 @@ final class RunController extends AbstractController
 
         $this->runService->submitAnswer($challenge, $answer);
 
+        if ($challenge->isFailed()) {
+            return $this->redirectToRoute('app_challenge_review', [
+                'challenge' => $challenge->getId(),
+            ]);
+        }
+
         return $this->redirectToRoute('app_run', [
             'run' => $challenge->getRun()->getId(),
+        ]);
+    }
+
+
+    #[IsGranted(UserRole::Student->value)]
+    #[Route('/challenge/{challenge}/give-up', name: 'app_challenge_give_up', methods: ['POST'])]
+    public function giveUp(Challenge $challenge, #[CurrentUser] Student $student): Response
+    {
+        if ($challenge->getRun()->getStudent() !== $student) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $this->runService->giveUp($challenge);
+
+        return $this->redirectToRoute('app_challenge_review', [
+            'challenge' => $challenge->getId(),
+        ]);
+    }
+
+
+    #[IsGranted(UserRole::Student->value)]
+    #[Route('/challenge/{challenge}/review', name: 'app_challenge_review', methods: ['GET'])]
+    public function review(Challenge $challenge, #[CurrentUser] Student $student): Response
+    {
+        if ($challenge->getRun()->getStudent() !== $student) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if (!$challenge->isFailed()) {
+            return $this->redirectToRoute('app_run', [
+                'run' => $challenge->getRun()->getId(),
+            ]);
+        }
+
+        return $this->render('activity/run/review.html.twig', [
+            'run' => $challenge->getRun(),
+            'recap' => $this->runService->getChallengeReview($challenge),
         ]);
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Activity;
 
+use App\Activity\Dto\ChallengeReview;
 use App\Activity\Entity\Challenge;
 use App\Activity\Entity\Run;
 use App\Curriculum\Dto\Answer;
@@ -74,5 +75,24 @@ final readonly class RunService
         }
 
         $this->em->flush();
+    }
+
+
+    public function giveUp(Challenge $challenge): void
+    {
+        $challenge->markGivenUp();
+
+        $this->em->flush();
+    }
+
+
+    public function getChallengeReview(Challenge $challenge): ChallengeReview
+    {
+        $question = $challenge->getQuestion();
+        $solution = $this->engineResolver
+            ->resolve($question->getTopic())
+            ->getSolution($question);
+
+        return new ChallengeReview($challenge, $solution);
     }
 }

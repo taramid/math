@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <h1>Їбать, ти лох :D</h1>
+
+    <div class="inline-flex m-2 flex flex-col items-end">
+
+        <div class="w-fit">{{ recap.solution.questionText }} = {{ recap.solution.correctAnswer }}</div>
+
+        {% if recap.challenge.wrongAnswer is not empty %}
+
+            <div class="text-red-400 w-fit rotate-30">{{ recap.challenge.wrongAnswer }}</div>
+        {% endif %}
+    </div>
+
+    <br>
+    <a href="{{ path('app_run', {run: run.id}) }}">я не такий</a>
+{% endblock %}
