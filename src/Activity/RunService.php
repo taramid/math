@@ -17,9 +17,19 @@ final readonly class RunService
 {
     public function __construct(
         private EntityManagerInterface $em,
+        private RunRepository $runRepository,
         private ChallengeRepository $challengeRepository,
         private TopicEngineResolver $engineResolver,
     ) {}
+
+    /**
+     * @return Run[] most recent runs first
+     */
+    public function getHistory(Student $student, int $limit = 50): array
+    {
+        return $this->runRepository->findByStudent($student, $limit);
+    }
+
 
     public function create(Student $student, Topic $topic): Run
     {

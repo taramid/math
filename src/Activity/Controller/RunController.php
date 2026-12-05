@@ -137,4 +137,14 @@ final class RunController extends AbstractController
             'run' => $run,
         ]);
     }
+
+
+    #[IsGranted(UserRole::Student->value)]
+    #[Route('/run/history', name: 'app_run_history', methods: ['GET'], priority: 1)]
+    public function history(#[CurrentUser] Student $student): Response
+    {
+        return $this->render('activity/run/history.html.twig', [
+            'runs' => $this->runService->getHistory($student),
+        ]);
+    }
 }

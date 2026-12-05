@@ -8,3 +8,9 @@ nav:
 
 footer:
     tagline: Symfony and Tailwind
+
+run:
+    history:
+        title: My runs
+        new: New test
+        empty: You have not started any tests yet.
