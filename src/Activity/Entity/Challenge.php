@@ -126,6 +126,17 @@ class Challenge
         return $this->resolvedAt;
     }
 
+    public function getThinkingTime(): ?float
+    {
+        if (null === $this->revealedAt || null === $this->resolvedAt) {
+            return null;
+        }
+
+        $diff = (float) $this->resolvedAt->format('U.u') - (float) $this->revealedAt->format('U.u');
+
+        return max(0.0, round($diff, 2));
+    }
+
     public function getRun(): Run
     {
         return $this->run;

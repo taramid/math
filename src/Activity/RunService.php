@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Activity;
 
 use App\Activity\Dto\ChallengeReview;
+use App\Activity\Dto\RunReview;
 use App\Activity\Entity\Challenge;
 use App\Activity\Entity\Run;
 use App\Curriculum\Dto\Answer;
@@ -104,5 +105,19 @@ final readonly class RunService
             ->getSolution($question);
 
         return new ChallengeReview($challenge, $solution);
+    }
+
+
+    public function getRunReview(Run $run): RunReview
+    {
+        $topicEngine = $this->engineResolver->resolve($run->getTopic());
+        $reviews = [];
+
+        foreach ($run->getChallenges() as $challenge) {
+            $solution = $topicEngine->getSolution($challenge->getQuestion());
+            $reviews[] = new ChallengeReview($challenge, $solution);
+        }
+
+        return new RunReview($run, $reviews);
     }
 }
