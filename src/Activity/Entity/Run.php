@@ -37,6 +37,7 @@ class Run
      * @var Collection<int, Challenge>
      */
     #[ORM\OneToMany(targetEntity: Challenge::class, mappedBy: 'run')]
+    #[ORM\OrderBy(['id' => \SortDirection::Ascending])]
     private Collection $challenges;
 
     public function __construct(Student $student, Topic $topic)

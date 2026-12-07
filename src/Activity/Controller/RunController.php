@@ -133,8 +133,14 @@ final class RunController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
+        if (!$run->isCompleted()) {
+            return $this->redirectToRoute('app_run', [
+                'run' => $run->getId(),
+            ]);
+        }
+
         return $this->render('activity/run/finish.html.twig', [
-            'run' => $run,
+            'review' => $this->runService->getRunReview($run),
         ]);
     }
 
