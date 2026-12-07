@@ -22,6 +22,9 @@ class Run
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $completedAt = null;
+
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private Student $student;
@@ -52,6 +55,25 @@ class Run
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function complete(): void
+    {
+        if (null !== $this->completedAt) {
+            throw new \LogicException('Run is already completed.');
+        }
+
+        $this->completedAt = new \DateTimeImmutable();
+    }
+
+    public function isCompleted(): bool
+    {
+        return null !== $this->completedAt;
+    }
+
+    public function getCompletedAt(): ?\DateTimeImmutable
+    {
+        return $this->completedAt;
     }
 
     public function getStudent(): Student

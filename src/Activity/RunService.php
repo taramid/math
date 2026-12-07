@@ -8,11 +8,13 @@ use App\Activity\Dto\ChallengeReview;
 use App\Activity\Dto\RunReview;
 use App\Activity\Entity\Challenge;
 use App\Activity\Entity\Run;
+use App\Activity\Event\RunCompletedEvent;
 use App\Curriculum\Dto\Answer;
 use App\Curriculum\Entity\Topic;
 use App\Curriculum\Topic\TopicEngineResolver;
 use App\Identity\Entity\Student;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final readonly class RunService
 {
@@ -21,6 +23,7 @@ final readonly class RunService
         private RunRepository $runRepository,
         private ChallengeRepository $challengeRepository,
         private TopicEngineResolver $engineResolver,
+        private EventDispatcherInterface $dispatcher,
     ) {}
 
     /**
@@ -52,6 +55,10 @@ final readonly class RunService
 
     public function getChallenge(Run $run): ?Challenge
     {
+        if ($run->isCompleted()) {
+            return null;
+        }
+
         $revealed = $this->challengeRepository->findRevealed($run);
 
         if (null !== $revealed) {
@@ -86,6 +93,8 @@ final readonly class RunService
         }
 
         $this->em->flush();
+
+        $this->tryCompleteRun($challenge->getRun());
     }
 
 
@@ -94,6 +103,25 @@ final readonly class RunService
         $challenge->markGivenUp();
 
         $this->em->flush();
+
+        $this->tryCompleteRun($challenge->getRun());
+    }
+
+
+    private function tryCompleteRun(Run $run): void
+    {
+        if ($run->isCompleted()) {
+            return;
+        }
+
+        if (null !== $this->challengeRepository->findNextPending($run)) {
+            return;
+        }
+
+        $run->complete();
+        $this->em->flush();
+
+        $this->dispatcher->dispatch(new RunCompletedEvent($run));
     }
 
 
@@ -110,6 +138,10 @@ final readonly class RunService
 
     public function getRunReview(Run $run): RunReview
     {
+        if (!$run->isCompleted()) {
+            throw new \LogicException('Cannot review an incomplete run.');
+        }
+
         $topicEngine = $this->engineResolver->resolve($run->getTopic());
         $reviews = [];
 
