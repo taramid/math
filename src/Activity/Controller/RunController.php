@@ -18,6 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[IsGranted(UserRole::Student->value)]
 final class RunController extends AbstractController
 {
     public function __construct(
@@ -25,7 +26,6 @@ final class RunController extends AbstractController
     ) {}
 
 
-    #[IsGranted(UserRole::Student->value)]
     #[Route('/topic/{topic}/start', name: 'app_run_start', methods: ['POST'])]
     public function start(Topic $topic, #[CurrentUser] Student $student): Response
     {
@@ -35,7 +35,6 @@ final class RunController extends AbstractController
     }
 
 
-    #[IsGranted(UserRole::Student->value)]
     #[Route('/run/{run}', name: 'app_run', methods: ['GET'])]
     public function challenge(Run $run, #[CurrentUser] Student $student): Response
     {
@@ -58,7 +57,6 @@ final class RunController extends AbstractController
     }
 
 
-    #[IsGranted(UserRole::Student->value)]
     #[Route('/challenge/{challenge}/submit', name: 'app_challenge_submit', methods: ['POST'])]
     public function submit(Challenge $challenge, Request $request, #[CurrentUser] Student $student): Response
     {
@@ -88,7 +86,6 @@ final class RunController extends AbstractController
     }
 
 
-    #[IsGranted(UserRole::Student->value)]
     #[Route('/challenge/{challenge}/give-up', name: 'app_challenge_give_up', methods: ['POST'])]
     public function giveUp(Challenge $challenge, #[CurrentUser] Student $student): Response
     {
@@ -104,7 +101,6 @@ final class RunController extends AbstractController
     }
 
 
-    #[IsGranted(UserRole::Student->value)]
     #[Route('/challenge/{challenge}/review', name: 'app_challenge_review', methods: ['GET'])]
     public function review(Challenge $challenge, #[CurrentUser] Student $student): Response
     {
@@ -125,7 +121,6 @@ final class RunController extends AbstractController
     }
 
 
-    #[IsGranted(UserRole::Student->value)]
     #[Route('/run/{run}/finish', name: 'app_run_finish', methods: ['GET'])]
     public function finish(Run $run, #[CurrentUser] Student $student): Response
     {
@@ -147,7 +142,6 @@ final class RunController extends AbstractController
     }
 
 
-    #[IsGranted(UserRole::Student->value)]
     #[Route('/run/history', name: 'app_run_history', methods: ['GET'], priority: 1)]
     public function history(#[CurrentUser] Student $student): Response
     {
