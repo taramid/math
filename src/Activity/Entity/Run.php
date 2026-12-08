@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Activity\Entity;
 
 use App\Activity\RunRepository;
 use App\Curriculum\Entity\Topic;
+use App\Identity\Entity\Student;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -19,22 +22,30 @@ class Run
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
-    // todo: Student or Guest (whatever)
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $completedAt = null;
 
-    #[ORM\ManyToOne(inversedBy: 'runs')]
+    #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Topic $topic = null;
+    private Student $student;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private Topic $topic;
 
     /**
-     * @var Collection<int, Answer>
+     * @var Collection<int, Challenge>
      */
-    #[ORM\OneToMany(targetEntity: Answer::class, mappedBy: 'run')]
-    private Collection $answers;
+    #[ORM\OneToMany(targetEntity: Challenge::class, mappedBy: 'run')]
+    #[ORM\OrderBy(['id' => \SortDirection::Ascending])]
+    private Collection $challenges;
 
-    public function __construct()
+    public function __construct(Student $student, Topic $topic)
     {
+        $this->student = $student;
+        $this->topic = $topic;
         $this->createdAt = new \DateTimeImmutable();
-        $this->answers = new ArrayCollection();
+        $this->challenges = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -47,45 +58,47 @@ class Run
         return $this->createdAt;
     }
 
-    public function getTopic(): ?Topic
+    public function complete(): void
+    {
+        if (null !== $this->completedAt) {
+            throw new \LogicException('Run is already completed.');
+        }
+
+        $this->completedAt = new \DateTimeImmutable();
+    }
+
+    public function isCompleted(): bool
+    {
+        return null !== $this->completedAt;
+    }
+
+    public function getCompletedAt(): ?\DateTimeImmutable
+    {
+        return $this->completedAt;
+    }
+
+    public function getStudent(): Student
+    {
+        return $this->student;
+    }
+
+    public function isOwnedBy(Student $student): bool
+    {
+        $studentId = $student->getId();
+
+        return null !== $studentId && $this->student->getId() === $studentId;
+    }
+
+    public function getTopic(): Topic
     {
         return $this->topic;
     }
 
-    public function setTopic(?Topic $topic): static
-    {
-        $this->topic = $topic;
-
-        return $this;
-    }
-
     /**
-     * @return Collection<int, Answer>
+     * @return Collection<int, Challenge>
      */
-    public function getAnswers(): Collection
+    public function getChallenges(): Collection
     {
-        return $this->answers;
-    }
-
-    public function addAnswer(Answer $answer): static
-    {
-        if (!$this->answers->contains($answer)) {
-            $this->answers->add($answer);
-            $answer->setRun($this);
-        }
-
-        return $this;
-    }
-
-    public function removeAnswer(Answer $answer): static
-    {
-        if ($this->answers->removeElement($answer)) {
-            // set the owning side to null (unless already changed)
-            if ($answer->getRun() === $this) {
-                $answer->setRun(null);
-            }
-        }
-
-        return $this;
+        return $this->challenges;
     }
 }

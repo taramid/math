@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Curriculum\Topic;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
+
+#[AsTaggedItem(index: self::TOPIC_ID)]
 class Square30Engine extends AbstractNativeTopicEngine
 {
     public const string TOPIC_ID = '01a1d047-0c27-7adb-8efb-fb9cb092d2e7';

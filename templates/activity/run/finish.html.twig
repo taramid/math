@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}finish{% endblock %}
+
+{% block body %}
+
+    <h1>ну, от і все</h1>
+
+    <h3>молодець!</h3>
+
+    <a href="{{ path('app_topic_index') }}">бувай</a>
+
+    <hr>
+
+    <div class="max-w-xl mx-auto p-4 space-y-6">
+        <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-1">
+            <h1 class="text-2xl font-bold">Тест завершено</h1>
+            <p class="text-slate-600">
+                Правильних відповідей:
+                <strong class="text-slate-900">{{ review.correctCount }} з {{ review.totalCount }}</strong>
+                · Час:
+                <strong class="text-slate-900">{{ review.totalThinkingTime }} с</strong>
+            </p>
+        </div>
+
+        <div class="space-y-2">
+            {% for item in review.challenges %}
+                {% set challenge = item.challenge %}
+                {% set isWrong = challenge.wrongAnswer is not null %}
+                {% set isGivenUp = challenge.isFailed and not isWrong %}
+
+                <div class="flex items-center justify-between p-3 rounded-lg border
+                {% if not challenge.isFailed %}
+                    bg-emerald-50 border-emerald-200 text-emerald-950
+                {% elseif isWrong %}
+                    bg-rose-50 border-rose-200 text-rose-950
+                {% else %}
+                    bg-amber-50 border-amber-200 text-amber-950
+                {% endif %}
+            ">
+                    <div class="flex items-center gap-3">
+                    <span class="font-bold">
+                        {% if not challenge.isFailed %}✓{% elseif isWrong %}✗{% else %}—{% endif %}
+                    </span>
+
+                        <span class="font-mono text-lg">{{ item.solution.questionText }}</span>
+
+                        {% if isWrong %}
+                            <span class="text-sm text-rose-700">
+                                (твоя: <s class="font-mono">{{ challenge.wrongAnswer }}</s>,
+                                правильно: <strong class="font-mono">{{ item.solution.correctAnswer }}</strong>)
+                            </span>
+                        {% elseif isGivenUp %}
+                            <span class="text-sm text-amber-700">
+                                (здався, правильно: <strong class="font-mono">{{ item.solution.correctAnswer }}</strong>)
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {% if challenge.thinkingTime is not null %}
+                        <span class="text-xs text-slate-500 font-mono">
+                        {{ challenge.thinkingTime }} с
+                    </span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="flex items-center gap-3">
+            <form method="post" action="{{ path('app_run_start', { topic: review.run.topic.id }) }}">
+                <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-medium cursor-pointer">
+                    Пройти ще раз
+                </button>
+            </form>
+
+            <a href="{{ path('app_topic_index') }}" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700">
+                До тем
+            </a>
+        </div>
+    </div>
+
+{% endblock %}

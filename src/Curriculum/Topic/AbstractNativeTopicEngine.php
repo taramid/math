@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Curriculum\Topic;
 
 use App\Common\Event\UpdateTaskEvent;
+use App\Curriculum\Dto\Answer;
+use App\Curriculum\Dto\CheckResult;
+use App\Curriculum\Dto\QuestionSolution;
 use App\Curriculum\Entity\Option;
 use App\Curriculum\Entity\Question;
 use App\Curriculum\Entity\Topic;
+use App\Curriculum\QuestionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -20,6 +24,7 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
 
     public function __construct(
         protected readonly EntityManagerInterface $em,
+        protected readonly QuestionRepository $questionRepository,
         private readonly EventDispatcherInterface $eventDispatcher,
     ) {}
 
@@ -72,5 +77,41 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
                 new UpdateTaskEvent(static::class, 0 < $count ? "$count questions" : '')
             );
         });
+    }
+
+
+    public function prepareQuestions(int $limit = 10): array
+    {
+        return $this->questionRepository->findRandomByTopicId(
+            Uuid::fromString(static::getNativeTopicId()),
+            $limit
+        );
+    }
+
+
+    public function checkAnswer(Question $question, Answer $answer): CheckResult
+    {
+        if (null === $answer->text) {
+            return CheckResult::wrong('');
+        }
+
+        // todo: leading zero (e.g. 008) does not work
+        $givenAnswer = filter_var($answer->text, FILTER_VALIDATE_INT);
+
+        if (false === $givenAnswer) {
+            return CheckResult::wrong($answer->text);
+        }
+
+        if ((int) $question->getSingleCorrectOption()->getText() === $givenAnswer) {
+            return CheckResult::correct();
+        }
+
+        return CheckResult::wrong((string) $givenAnswer);
+    }
+
+
+    public function getSolution(Question $question): QuestionSolution
+    {
+        return QuestionSolution::fromNativeQuestion($question);
     }
 }

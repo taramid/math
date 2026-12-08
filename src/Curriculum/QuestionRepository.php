@@ -3,8 +3,12 @@
 namespace App\Curriculum;
 
 use App\Curriculum\Entity\Question;
+use App\Curriculum\Entity\Topic;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Random\Randomizer;
+use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * @extends ServiceEntityRepository<Question>
@@ -15,6 +19,32 @@ class QuestionRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Question::class);
     }
+
+    public function findRandomByTopic(Topic $topic, int $limit = 10): array
+    {
+        return $this->findRandomByTopicId($topic->getId(), $limit);
+    }
+
+    public function findRandomByTopicId(Uuid $topicId, int $limit = 10): array
+    {
+        $ids = $this->createQueryBuilder('q')
+            ->select('q.id')
+            ->where('q.topic = :topicId')
+            ->setParameter('topicId', $topicId, UuidType::NAME)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        if ([] === $ids) {
+            return [];
+        }
+
+        $randomizer = new Randomizer();
+
+        $selectedIds = array_slice($randomizer->shuffleArray($ids), 0, $limit);
+
+        return $randomizer->shuffleArray($this->findBy(['id' => $selectedIds]));
+    }
+
 
 //    /**
 //     * @return Question[] Returns an array of Question objects

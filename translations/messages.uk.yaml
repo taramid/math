@@ -8,3 +8,9 @@ nav:
 
 footer:
     tagline: Symfony та Tailwind
+
+run:
+    history:
+        title: Мої спроби
+        new: Новий тест
+        empty: Ви ще не розпочали жодного тесту.

@@ -2,7 +2,6 @@
 
 namespace App\Curriculum\Entity;
 
-use App\Activity\Entity\Run;
 use App\Curriculum\TopicRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -35,18 +34,11 @@ class Topic
     #[ORM\OneToMany(targetEntity: Question::class, mappedBy: 'topic')]
     private Collection $questions;
 
-    /**
-     * @var Collection<int, Run>
-     */
-    #[ORM\OneToMany(targetEntity: Run::class, mappedBy: 'topic')]
-    private Collection $runs;
-
     public function __construct(?Uuid $id = null)
     {
         $this->id = $id ?? Uuid::v7();
         $this->createdAt = new \DateTimeImmutable();
         $this->questions = new ArrayCollection();
-        $this->runs = new ArrayCollection();
     }
 
     public function getId(): Uuid
@@ -101,35 +93,5 @@ class Topic
     public function getQuestions(): Collection
     {
         return $this->questions;
-    }
-
-    /**
-     * @return Collection<int, Run>
-     */
-    public function getRuns(): Collection
-    {
-        return $this->runs;
-    }
-
-    public function addRun(Run $run): static
-    {
-        if (!$this->runs->contains($run)) {
-            $this->runs->add($run);
-            $run->setTopic($this);
-        }
-
-        return $this;
-    }
-
-    public function removeRun(Run $run): static
-    {
-        if ($this->runs->removeElement($run)) {
-            // set the owning side to null (unless already changed)
-            if ($run->getTopic() === $this) {
-                $run->setTopic(null);
-            }
-        }
-
-        return $this;
     }
 }

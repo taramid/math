@@ -90,4 +90,25 @@ class Question
     {
         return $this->options;
     }
+
+    /**
+     * @return list<Option>
+     */
+    public function getCorrectOptions(): array
+    {
+        return $this->options
+            ->filter(static fn (Option $option): bool => $option->isCorrect())
+            ->getValues();
+    }
+
+    public function getSingleCorrectOption(): Option
+    {
+        $correct = $this->getCorrectOptions();
+
+        if (1 !== \count($correct)) {
+            throw new \LogicException(sprintf('Expected exactly one correct option for question #%d, got %d.', $this->getId(), \count($correct)));
+        }
+
+        return $correct[0];
+    }
 }

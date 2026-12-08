@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <h1>Теми</h1>
+    <br>
+
+    <ul>
+        {% for topic in topics %}
+            <li>
+                <div style="display: flex; align-items: center; justify-content: space-between">
+                {{ topic_title(topic) }}
+
+                <form method="post" action="{{ path('app_run_start', {topic: topic.id}) }}" class="form-inline">
+                    <button type="submit">Почати тест</button>
+                </form>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+
+{% endblock %}

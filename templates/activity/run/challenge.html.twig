@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+
+    {% set beadColors = {
+        pending:  'border-2 border-gray-300 bg-transparent',
+        revealed: 'border-2 border-blue-600 bg-blue-100 scale-125 ring-2 ring-blue-200',
+        correct:  'bg-emerald-500 border-2 border-emerald-500',
+        wrong:    'bg-rose-500 border-2 border-rose-500',
+        given_up: 'bg-gray-400 border-2 border-gray-400',
+    } %}
+
+    <div class="flex items-center gap-2 mb-6">
+        {% for item in run.challenges %}
+            <span class="w-5 h-5 rounded-full transition-transform {{ beadColors[item.status.value] }}"></span>
+        {% endfor %}
+    </div>
+
+
+    <div class="mb-6">
+        {{ challenge.question.text }}
+    </div>
+
+    <form id="submit-form" action="{{ path('app_challenge_submit', {challenge: challenge.id}) }}" method="post">
+        <label>
+            <input type="text" name="answer" autofocus required>
+        </label>
+    </form>
+
+    <form id="give-up-form" action="{{ path('app_challenge_give_up', {challenge: challenge.id}) }}" method="post"></form>
+
+    <div class="flex w-64 justify-between mt-3">
+        <button type="submit" form="give-up-form" class="btn btn-cancel">DUNNO</button>
+        <button type="submit" form="submit-form" class="btn btn-primary">SEND</button>
+    </div>
+
+{% endblock %}

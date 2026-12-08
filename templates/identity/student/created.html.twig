@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}welcome{% endblock %}
+
+{% block body %}
+    <h1>Для вас було створено акаунт ✅</h1>
+    <p>Ваш прогрес зберігатиметься в цьому браузері.</p>
+
+    <form method="post" action="{{ next }}">
+        <button type="submit">Продовжити</button>
+    </form>
+{% endblock %}
