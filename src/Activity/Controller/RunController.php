@@ -140,7 +140,9 @@ final class RunController extends AbstractController
         }
 
         return $this->render('activity/run/finish.html.twig', [
-            'review' => $this->runService->getRunReview($run),
+            'review' => $this->runService->getRunReview(
+                $this->runService->getRunWithDetails($run->getId())
+            ),
         ]);
     }
 

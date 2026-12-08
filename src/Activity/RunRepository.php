@@ -34,6 +34,21 @@ class RunRepository extends ServiceEntityRepository
         ;
     }
 
+    public function findWithAllDetails(int $id): ?Run
+    {
+        return $this->createQueryBuilder('r')
+            ->select('r', 't', 'c', 'q', 'o')
+            ->leftJoin('r.topic', 't')
+            ->leftJoin('r.challenges', 'c')
+            ->leftJoin('c.question', 'q')
+            ->leftJoin('q.options', 'o')
+            ->where('r.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+    }
+
 //    public function findOneBySomeField($value): ?Run
 //    {
 //        return $this->createQueryBuilder('r')
