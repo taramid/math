@@ -82,6 +82,13 @@ class Run
         return $this->student;
     }
 
+    public function isOwnedBy(Student $student): bool
+    {
+        $studentId = $student->getId();
+
+        return null !== $studentId && $this->student->getId() === $studentId;
+    }
+
     public function getTopic(): Topic
     {
         return $this->topic;

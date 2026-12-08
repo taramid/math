@@ -7,6 +7,8 @@ namespace App\Activity\Controller;
 use App\Activity\Entity\Challenge;
 use App\Activity\Entity\Run;
 use App\Activity\RunService;
+use App\Activity\Security\ChallengeVoter;
+use App\Activity\Security\RunVoter;
 use App\Curriculum\Dto\Answer;
 use App\Curriculum\Entity\Topic;
 use App\Identity\Entity\Student;
@@ -36,12 +38,9 @@ final class RunController extends AbstractController
 
 
     #[Route('/run/{run}', name: 'app_run', methods: ['GET'])]
-    public function challenge(Run $run, #[CurrentUser] Student $student): Response
+    #[IsGranted(RunVoter::ACCESS, subject: 'run')]
+    public function challenge(Run $run): Response
     {
-        if ($run->getStudent() !== $student) {
-            throw $this->createAccessDeniedException();
-        }
-
         $challenge = $this->runService->getChallenge($run);
 
         if (null === $challenge) {
@@ -58,12 +57,9 @@ final class RunController extends AbstractController
 
 
     #[Route('/challenge/{challenge}/submit', name: 'app_challenge_submit', methods: ['POST'])]
-    public function submit(Challenge $challenge, Request $request, #[CurrentUser] Student $student): Response
+    #[IsGranted(ChallengeVoter::ACCESS, subject: 'challenge')]
+    public function submit(Challenge $challenge, Request $request): Response
     {
-        if ($challenge->getRun()->getStudent() !== $student) {
-            throw $this->createAccessDeniedException();
-        }
-
         $payload = $request->getPayload();
         $rawText = trim($payload->getString('answer'));
 
@@ -87,12 +83,9 @@ final class RunController extends AbstractController
 
 
     #[Route('/challenge/{challenge}/give-up', name: 'app_challenge_give_up', methods: ['POST'])]
-    public function giveUp(Challenge $challenge, #[CurrentUser] Student $student): Response
+    #[IsGranted(ChallengeVoter::ACCESS, subject: 'challenge')]
+    public function giveUp(Challenge $challenge): Response
     {
-        if ($challenge->getRun()->getStudent() !== $student) {
-            throw $this->createAccessDeniedException();
-        }
-
         $this->runService->giveUp($challenge);
 
         return $this->redirectToRoute('app_challenge_review', [
@@ -102,12 +95,9 @@ final class RunController extends AbstractController
 
 
     #[Route('/challenge/{challenge}/review', name: 'app_challenge_review', methods: ['GET'])]
-    public function review(Challenge $challenge, #[CurrentUser] Student $student): Response
+    #[IsGranted(ChallengeVoter::ACCESS, subject: 'challenge')]
+    public function review(Challenge $challenge): Response
     {
-        if ($challenge->getRun()->getStudent() !== $student) {
-            throw $this->createAccessDeniedException();
-        }
-
         if (!$challenge->isFailed()) {
             return $this->redirectToRoute('app_run', [
                 'run' => $challenge->getRun()->getId(),
@@ -122,12 +112,9 @@ final class RunController extends AbstractController
 
 
     #[Route('/run/{run}/finish', name: 'app_run_finish', methods: ['GET'])]
-    public function finish(Run $run, #[CurrentUser] Student $student): Response
+    #[IsGranted(RunVoter::ACCESS, subject: 'run')]
+    public function finish(Run $run): Response
     {
-        if ($run->getStudent() !== $student) {
-            throw $this->createAccessDeniedException();
-        }
-
         if (!$run->isCompleted()) {
             return $this->redirectToRoute('app_run', [
                 'run' => $run->getId(),

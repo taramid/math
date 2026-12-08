@@ -32,7 +32,7 @@ class Student implements UserInterface
         $this->authTokens = new ArrayCollection();
     }
 
-    public function getId(): int
+    public function getId(): ?int
     {
         return $this->id;
     }
@@ -44,6 +44,10 @@ class Student implements UserInterface
      */
     public function getUserIdentifier(): string
     {
+        if (null === $this->id) {
+            throw new \LogicException('Student has no id yet.');
+        }
+
         return (string) $this->id;
     }
 
