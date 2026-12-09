@@ -7,11 +7,11 @@
         "php": ">=8.5",
         "ext-ctype": "*",
         "ext-iconv": "*",
-        "doctrine/doctrine-bundle": "^3.3.4",
+        "doctrine/doctrine-bundle": "^3.4.2",
         "doctrine/doctrine-migrations-bundle": "^4.0.1",
-        "doctrine/orm": "^3.7.6",
+        "doctrine/orm": "^3.8.0",
         "phpdocumentor/reflection-docblock": "^6.0",
-        "phpstan/phpdoc-parser": "^2.4.1",
+        "phpstan/phpdoc-parser": "^2.6.1",
         "symfony/asset": "8.2.*",
         "symfony/asset-mapper": "8.2.*",
         "symfony/console": "8.2.*",
@@ -33,18 +33,18 @@
         "symfony/runtime": "8.2.*",
         "symfony/security-bundle": "8.2.*",
         "symfony/serializer": "8.2.*",
-        "symfony/stimulus-bundle": "^3.7",
+        "symfony/stimulus-bundle": "^3.8",
         "symfony/string": "8.2.*",
         "symfony/translation": "8.2.*",
         "symfony/twig-bundle": "8.2.*",
         "symfony/uid": "8.2.*",
-        "symfony/ux-turbo": "^3.7",
+        "symfony/ux-turbo": "^3.8",
         "symfony/validator": "8.2.*",
         "symfony/web-link": "8.2.*",
         "symfony/yaml": "8.2.*",
         "symfonycasts/tailwind-bundle": "^1.0",
-        "twig/extra-bundle": "^2.12|^3.29",
-        "twig/twig": "^2.12|^3.30"
+        "twig/extra-bundle": "^2.12|^3.31",
+        "twig/twig": "^2.12|^3.31.1"
     },
     "config": {
         "allow-plugins": {
@@ -101,8 +101,8 @@
         }
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^3.95.30",
-        "phpunit/phpunit": "^13.4.6",
+        "friendsofphp/php-cs-fixer": "^3.95.33",
+        "phpunit/phpunit": "^13.5.2",
         "symfony/browser-kit": "8.2.*",
         "symfony/css-selector": "8.2.*",
         "symfony/debug-bundle": "8.2.*",
