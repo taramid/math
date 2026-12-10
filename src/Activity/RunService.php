@@ -40,7 +40,7 @@ final readonly class RunService
         $run = new Run($student, $topic);
         $this->em->persist($run);
 
-        $questions = $this->engineResolver->resolve($topic)->prepareQuestions();
+        $questions = $this->engineResolver->resolve($topic)->prepareQuestions($topic);
 
         foreach ($questions as $question) {
             $challenge = new Challenge($run, $question);

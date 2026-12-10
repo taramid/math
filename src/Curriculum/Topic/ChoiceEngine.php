@@ -8,10 +8,12 @@ use App\Curriculum\Dto\Answer;
 use App\Curriculum\Dto\CheckResult;
 use App\Curriculum\Dto\QuestionSolution;
 use App\Curriculum\Entity\Question;
+use App\Curriculum\Entity\Topic;
 
 class ChoiceEngine implements TopicEngineInterface
 {
-    public function prepareQuestions(int $limit = 10): array
+    /** @return list<Question> */
+    public function prepareQuestions(Topic $topic, int $limit = 10): array
     {
         return [];
     }
