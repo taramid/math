@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Curriculum\Topic;
 
 use App\Curriculum\Entity\Topic;
+use App\Curriculum\Topic\Native\NativeTopicEngineInterface;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 

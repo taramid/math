@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Curriculum\Topic;
+namespace App\Curriculum\Topic\Native;
 
 use App\Common\Contract\UpdateTaskInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;

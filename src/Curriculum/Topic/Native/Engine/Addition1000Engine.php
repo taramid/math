@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Curriculum\Topic;
+namespace App\Curriculum\Topic\Native\Engine;
 
+use App\Curriculum\Topic\Native\AbstractNativeTopicEngine;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 #[AsTaggedItem(index: self::TOPIC_ID)]
