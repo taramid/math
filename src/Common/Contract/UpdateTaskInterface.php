@@ -7,5 +7,5 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag]
 interface UpdateTaskInterface
 {
-    public function update();
+    public function update(): void;
 }

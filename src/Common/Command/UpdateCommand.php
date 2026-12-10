@@ -8,7 +8,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 #[AsCommand(name: 'app:update', description: 'Initialize and keep it up to date')]
 final readonly class UpdateCommand
@@ -17,6 +17,7 @@ final readonly class UpdateCommand
         private EventDispatcherInterface $eventDispatcher,
     ) {}
 
+    /** @param iterable<UpdateTaskInterface> $tasks */
     public function __invoke(
         SymfonyStyle $io,
         #[AutowireIterator(UpdateTaskInterface::class)]

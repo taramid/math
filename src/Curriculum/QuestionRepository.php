@@ -20,11 +20,13 @@ class QuestionRepository extends ServiceEntityRepository
         parent::__construct($registry, Question::class);
     }
 
+    /** @return list<Question> */
     public function findRandomByTopic(Topic $topic, int $limit = 10): array
     {
         return $this->findRandomByTopicId($topic->getId(), $limit);
     }
 
+    /** @return list<Question> */
     public function findRandomByTopicId(Uuid $topicId, int $limit = 10): array
     {
         $ids = $this->createQueryBuilder('q')
