@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Curriculum\Topic;
 
-final readonly class NativeQuestionDraft
+final readonly class NativeQuestion
 {
     public function __construct(
         public string $text,

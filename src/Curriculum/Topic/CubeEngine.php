@@ -16,7 +16,7 @@ final class CubeEngine extends AbstractNativeTopicEngine
     {
         for ($a = 2; $a <= 9; ++$a) {
 
-            yield new NativeQuestionDraft("$a ^ 3", $a ** 3);
+            yield new NativeQuestion("$a ^ 3", $a ** 3);
         }
     }
 }

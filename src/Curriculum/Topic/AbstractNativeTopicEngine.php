@@ -29,7 +29,7 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
     ) {}
 
 
-    /** @return iterable<NativeQuestionDraft> */
+    /** @return iterable<NativeQuestion> */
     abstract protected function getQuestionBank(): iterable;
 
 
