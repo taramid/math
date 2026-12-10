@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Identity\Entity;
 
 use App\Identity\StudentRepository;
@@ -37,11 +39,6 @@ class Student implements UserInterface
         return $this->id;
     }
 
-    /**
-     * A visual identifier that represents this user.
-     *
-     * @see UserInterface
-     */
     public function getUserIdentifier(): string
     {
         if (null === $this->id) {
@@ -51,9 +48,6 @@ class Student implements UserInterface
         return (string) $this->id;
     }
 
-    /**
-     * @see UserInterface
-     */
     public function getRoles(): array
     {
         return [UserRole::Student->value];
@@ -70,27 +64,5 @@ class Student implements UserInterface
     public function getAuthTokens(): Collection
     {
         return $this->authTokens;
-    }
-
-    public function addAuthToken(AuthToken $authToken): static
-    {
-        if (!$this->authTokens->contains($authToken)) {
-            $this->authTokens->add($authToken);
-            $authToken->setStudent($this);
-        }
-
-        return $this;
-    }
-
-    public function removeAuthToken(AuthToken $authToken): static
-    {
-        if ($this->authTokens->removeElement($authToken)) {
-            // set the owning side to null (unless already changed)
-            if ($authToken->getStudent() === $this) {
-                $authToken->setStudent(null);
-            }
-        }
-
-        return $this;
     }
 }

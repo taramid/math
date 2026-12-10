@@ -35,8 +35,7 @@ class CookieAuthenticator extends AbstractAuthenticator implements Authenticatio
         private readonly EntityManagerInterface $entityManager,
         private readonly AuthTokenRepository $authTokenRepository,
         private readonly UrlGeneratorInterface $urlGenerator,
-    ) {
-    }
+    ) {}
 
     /**
      * Called on every request to decide if this authenticator should be
@@ -88,12 +87,14 @@ class CookieAuthenticator extends AbstractAuthenticator implements Authenticatio
     public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
         $raw = bin2hex(random_bytes(32));
+        $expiresAt = new \DateTimeImmutable('+'.AuthCookieConfig::MAX_AGE);
 
         $student = new Student();
-        $token = new AuthToken();
-        $token->setHash(hash('sha256', $raw));
-        $token->setExpiresAt(new \DateTimeImmutable('+'.AuthCookieConfig::MAX_AGE));
-        $token->setStudent($student);
+        $token = new AuthToken(
+            hash('sha256', $raw),
+            $expiresAt,
+            $student,
+        );
 
         $this->entityManager->persist($student);
         $this->entityManager->persist($token);
@@ -110,15 +111,17 @@ class CookieAuthenticator extends AbstractAuthenticator implements Authenticatio
             ],
         );
 
-        $response->headers->setCookie(new Cookie(
-            name: AuthCookieConfig::NAME,
-            value: $raw,
-            expire: (int) new \DateTimeImmutable('+'.AuthCookieConfig::MAX_AGE)->format('U'),
-            path: AuthCookieConfig::PATH,
-            secure: AuthCookieConfig::SECURE,
-            httpOnly: AuthCookieConfig::HTTP_ONLY,
-            sameSite: AuthCookieConfig::SAME_SITE,
-        ));
+        $response->headers->setCookie(
+            new Cookie(
+                name: AuthCookieConfig::NAME,
+                value: $raw,
+                expire: $expiresAt->getTimestamp(),
+                path: AuthCookieConfig::PATH,
+                secure: AuthCookieConfig::SECURE,
+                httpOnly: AuthCookieConfig::HTTP_ONLY,
+                sameSite: AuthCookieConfig::SAME_SITE,
+            )
+        );
 
         return $response;
     }

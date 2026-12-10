@@ -1,33 +1,34 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Identity\Entity;
 
 use App\Identity\AuthTokenRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: AuthTokenRepository::class)]
-class AuthToken
+final class AuthToken
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 64, unique: true)]
-    private ?string $hash = null;
-
     #[ORM\Column]
-    private ?\DateTimeImmutable $createdAt = null;
+    private \DateTimeImmutable $createdAt;
 
-    #[ORM\Column]
-    private ?\DateTimeImmutable $expiresAt = null;
+    public function __construct(
+        #[ORM\Column(length: 64, unique: true)]
+        private readonly string $hash,
 
-    #[ORM\ManyToOne(inversedBy: 'authTokens')]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private ?Student $student = null;
+        #[ORM\Column]
+        private \DateTimeImmutable $expiresAt,
 
-    public function __construct()
-    {
+        #[ORM\ManyToOne(inversedBy: 'authTokens')]
+        #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+        private readonly Student $student,
+    ) {
         $this->createdAt = new \DateTimeImmutable();
     }
 
@@ -36,31 +37,17 @@ class AuthToken
         return $this->id;
     }
 
-    public function getHash(): ?string
+    public function getHash(): string
     {
         return $this->hash;
     }
 
-    public function setHash(string $hash): static
-    {
-        $this->hash = $hash;
-
-        return $this;
-    }
-
-    public function getCreatedAt(): ?\DateTimeImmutable
+    public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeImmutable $createdAt): static
-    {
-        $this->createdAt = $createdAt;
-
-        return $this;
-    }
-
-    public function getExpiresAt(): ?\DateTimeImmutable
+    public function getExpiresAt(): \DateTimeImmutable
     {
         return $this->expiresAt;
     }
@@ -72,15 +59,8 @@ class AuthToken
         return $this;
     }
 
-    public function getStudent(): ?Student
+    public function getStudent(): Student
     {
         return $this->student;
-    }
-
-    public function setStudent(?Student $student): static
-    {
-        $this->student = $student;
-
-        return $this;
     }
 }
