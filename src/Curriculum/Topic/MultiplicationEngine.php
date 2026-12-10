@@ -7,13 +7,13 @@ namespace App\Curriculum\Topic;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 #[AsTaggedItem(index: self::TOPIC_ID)]
-class MultiplicationEngine extends AbstractNativeTopicEngine
+final class MultiplicationEngine extends AbstractNativeTopicEngine
 {
     public const string TOPIC_ID = '01a1c105-e346-7092-81a4-a8618ed38d1a';
     public const string TRANSLATION_KEY = 'multiplication';
 
 
-    protected function questions(): iterable
+    protected function getQuestionBank(): iterable
     {
         for ($a = 2; $a <= 9; ++$a) {
             for ($b = 2; $b <= 9; ++$b) {

@@ -30,7 +30,7 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
 
 
     /** @return iterable<NativeQuestionDraft> */
-    abstract protected function questions(): iterable;
+    abstract protected function getQuestionBank(): iterable;
 
 
     public function seed(): void
@@ -50,7 +50,7 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
             $topic->setTranslationKey(static::TRANSLATION_KEY);
             $this->em->persist($topic);
 
-            $questions = iterator_to_array($this->questions());
+            $questions = iterator_to_array($this->getQuestionBank());
             $count = count($questions);
 
             foreach ($questions as $q) {

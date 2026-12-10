@@ -7,12 +7,12 @@ namespace App\Curriculum\Topic;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 #[AsTaggedItem(index: self::TOPIC_ID)]
-class SquareEngine extends AbstractNativeTopicEngine
+final class SquareEngine extends AbstractNativeTopicEngine
 {
     public const string TOPIC_ID = '01a1d014-be9d-7a4b-82e1-308179c0394f';
     public const string TRANSLATION_KEY = 'squares';
 
-    public function questions(): iterable
+    protected function getQuestionBank(): iterable
     {
         for ($a = 11; $a <= 20; ++$a) {
 

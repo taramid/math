@@ -7,12 +7,12 @@ namespace App\Curriculum\Topic;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 #[AsTaggedItem(index: self::TOPIC_ID)]
-class CubeEngine extends AbstractNativeTopicEngine
+final class CubeEngine extends AbstractNativeTopicEngine
 {
     public const string TOPIC_ID = '01a1d02a-d7ce-7732-99c3-ce66ae23fd28';
     public const string TRANSLATION_KEY = 'cubes';
 
-    public function questions(): iterable
+    protected function getQuestionBank(): iterable
     {
         for ($a = 2; $a <= 9; ++$a) {
 
