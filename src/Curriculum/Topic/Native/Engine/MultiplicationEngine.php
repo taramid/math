@@ -2,18 +2,20 @@
 
 declare(strict_types=1);
 
-namespace App\Curriculum\Topic;
+namespace App\Curriculum\Topic\Native\Engine;
 
+use App\Curriculum\Topic\Native\AbstractNativeTopicEngine;
+use App\Curriculum\Topic\Native\NativeQuestion;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 #[AsTaggedItem(index: self::TOPIC_ID)]
-class MultiplicationEngine extends AbstractNativeTopicEngine
+final class MultiplicationEngine extends AbstractNativeTopicEngine
 {
     public const string TOPIC_ID = '01a1c105-e346-7092-81a4-a8618ed38d1a';
     public const string TRANSLATION_KEY = 'multiplication';
 
 
-    protected function questions(): iterable
+    protected function getQuestionBank(): iterable
     {
         for ($a = 2; $a <= 9; ++$a) {
             for ($b = 2; $b <= 9; ++$b) {
@@ -42,7 +44,7 @@ class MultiplicationEngine extends AbstractNativeTopicEngine
                     // https://numdrill.com/blog/hardest-times-tables
                 }
 
-                yield new NativeQuestionDraft("$a * $b", $a * $b, $difficulty);
+                yield new NativeQuestion("$a * $b", $a * $b, $difficulty);
             }
         }
     }

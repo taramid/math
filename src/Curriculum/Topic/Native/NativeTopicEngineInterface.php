@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Curriculum\Topic;
+namespace App\Curriculum\Topic\Native;
 
+use App\Curriculum\Topic\TopicEngineInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Symfony\Component\Uid\Uuid;
 
 #[AutoconfigureTag]
 interface NativeTopicEngineInterface extends TopicEngineInterface

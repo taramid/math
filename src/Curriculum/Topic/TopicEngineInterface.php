@@ -8,15 +8,12 @@ use App\Curriculum\Dto\Answer;
 use App\Curriculum\Dto\CheckResult;
 use App\Curriculum\Dto\QuestionSolution;
 use App\Curriculum\Entity\Question;
-use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use App\Curriculum\Entity\Topic;
 
-#[AutoconfigureTag]
 interface TopicEngineInterface
 {
-    /**
-     * @return list<Question>
-     */
-    public function prepareQuestions(int $limit = 10): array;
+    /** @return list<Question> */
+    public function prepareQuestions(Topic $topic, int $limit = 10): array;
 
     public function checkAnswer(Question $question, Answer $answer): CheckResult;
 

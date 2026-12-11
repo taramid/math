@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Curriculum\Topic;
+namespace App\Curriculum\Topic\Native;
 
 use App\Common\Event\UpdateTaskEvent;
 use App\Curriculum\Dto\Answer;
@@ -29,20 +29,8 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
     ) {}
 
 
-    /** @return iterable<NativeQuestionDraft> */
-    abstract protected function questions(): iterable;
-
-
-    public static function getNativeTopicId(): string
-    {
-        return static::TOPIC_ID;
-    }
-
-
-    public static function getTranslationKey(): string
-    {
-        return static::TRANSLATION_KEY;
-    }
+    /** @return iterable<NativeQuestion> */
+    abstract protected function getQuestionBank(): iterable;
 
 
     public function seed(): void
@@ -51,7 +39,7 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
             throw new \LogicException(static::class.' must define TOPIC_ID and TRANSLATION_KEY.');
         }
 
-        $id = Uuid::fromString(static::getNativeTopicId());
+        $id = Uuid::fromString(static::TOPIC_ID);
 
         if ($this->em->find(Topic::class, $id)) {
             return;
@@ -59,10 +47,10 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
 
         $this->em->wrapInTransaction(function () use ($id) {
             $topic = new Topic($id);
-            $topic->setTranslationKey(static::getTranslationKey());
+            $topic->setTranslationKey(static::TRANSLATION_KEY);
             $this->em->persist($topic);
 
-            $questions = iterator_to_array($this->questions());
+            $questions = iterator_to_array($this->getQuestionBank());
             $count = count($questions);
 
             foreach ($questions as $q) {
@@ -80,12 +68,27 @@ abstract class AbstractNativeTopicEngine implements NativeTopicEngineInterface
     }
 
 
-    public function prepareQuestions(int $limit = 10): array
+    final public function prepareQuestions(Topic $topic, int $limit = 10): array
+    {
+        $this->assertTopic($topic);
+
+        return $this->doPrepareQuestions($topic, $limit);
+    }
+
+    /** @return list<Question> */
+    protected function doPrepareQuestions(Topic $topic, int $limit): array
     {
         return $this->questionRepository->findRandomByTopicId(
-            Uuid::fromString(static::getNativeTopicId()),
+            $topic->getId(),
             $limit
         );
+    }
+
+    protected function assertTopic(Topic $topic): void
+    {
+        if ((string) $topic->getId() !== static::TOPIC_ID) {
+            throw new \LogicException(sprintf('Engine %s expects topic %s, got %s.', static::class, static::TOPIC_ID, $topic->getId()));
+        }
     }
 
 

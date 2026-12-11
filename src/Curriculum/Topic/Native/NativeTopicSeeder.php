@@ -1,14 +1,17 @@
 <?php
 
-namespace App\Curriculum\Topic;
+declare(strict_types=1);
+
+namespace App\Curriculum\Topic\Native;
 
 use App\Common\Contract\UpdateTaskInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
 final readonly class NativeTopicSeeder implements UpdateTaskInterface
 {
+    /** @param iterable<string, NativeTopicEngineInterface> $engines */
     public function __construct(
-        #[AutowireIterator(NativeTopicEngineInterface::class)]
+        #[AutowireIterator(NativeTopicEngineInterface::class, indexAttribute: 'TOPIC_ID')]
         private iterable $engines,
     ) {}
 
@@ -16,10 +19,7 @@ final readonly class NativeTopicSeeder implements UpdateTaskInterface
     {
         $engines = iterator_to_array($this->engines);
 
-        usort(
-            $engines,
-            static fn (NativeTopicEngineInterface $a, NativeTopicEngineInterface $b) => $a::TOPIC_ID <=> $b::TOPIC_ID
-        );
+        ksort($engines);
 
         foreach ($engines as $engine) {
             $engine->seed();
